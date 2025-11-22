@@ -1,0 +1,25 @@
+@startuml c3
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title C3: Componentes - Estructura Interna
+
+Container_Boundary(app, "Script Gestor de Documentos") {
+
+    Component(facade, "System Facade", "ReportSystemFacade", "Coordina todo el flujo: creación, formato y envío.")
+
+    Component(creator, "Content Factories", "ReporteFactory & Subclases", "Genera el texto base del reporte (Ventas, Inventario, Financiero).")
+
+    Component(formatter, "Format Generators", "ReportGenerator & Subclases", "Aplica el formato específico (PDF, Excel, HTML) al contenido.")
+
+    Component(delivery, "Delivery Strategies", "IDeliveryStrategy & Subclases", "Maneja la lógica de entrega (Email, Download, Cloud).")
+
+    Component(history, "History Observer", "ReportsHistory", "Observa y registra cada reporte generado exitosamente.")
+}
+
+Rel(facade, creator, "1. Crea contenido raw", "factory.create()")
+Rel(facade, formatter, "2. Aplica formato", "generator.generate_report()")
+Rel(facade, delivery, "3. Envía reporte final", "strategy.send()")
+Rel(facade, history, "4. Notifica evento", "notify()")
+
+LAYOUT_WITH_LEGEND()
+@enduml

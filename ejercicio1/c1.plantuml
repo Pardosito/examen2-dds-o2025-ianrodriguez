@@ -1,0 +1,25 @@
+@startuml c1
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title C1: Diagrama de Contexto - Sistema de Notificaciones
+
+Person(admin, "Sistema de Pedidos / Admin", "Desencadena el procesamiento de pedidos")
+Person(customer, "Cliente Final", "Recibe las notificaciones de su compra")
+
+System(notificationSystem, "Sistema de Notificaciones", "Orquesta el envío de mensajes usando patrones de diseño (Facade, Strategy, Factory)")
+
+System_Ext(emailSys, "Servicio SMTP", "Envío de Emails")
+System_Ext(smsSys, "Gateway SMS", "Envío de mensajes de texto")
+System_Ext(pushSys, "Servicio Push", "Notificaciones a dispositivos")
+
+Rel(admin, notificationSystem, "Envía datos del pedido (JSON)")
+Rel(notificationSystem, emailSys, "Envía", "SMTP")
+Rel(notificationSystem, smsSys, "Envía", "REST API")
+Rel(notificationSystem, pushSys, "Envía", "Push Protocol")
+
+Rel(emailSys, customer, "Entrega Email")
+Rel(smsSys, customer, "Entrega SMS")
+Rel(pushSys, customer, "Muestra Push")
+
+LAYOUT_WITH_LEGEND()
+@enduml

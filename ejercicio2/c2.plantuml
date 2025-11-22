@@ -1,0 +1,20 @@
+@startuml c2
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title C2: Contenedores - Ejecución Python
+
+Person(admin, "Administrador")
+
+System_Boundary(b1, "Entorno Local / Servidor") {
+    Container(pythonApp, "Script Gestor", "Python 3.x", "Ejecuta la lógica de Facade, Factory, Strategy y Observer.")
+    ContainerDb(inMemory, "Historial (Memoria)", "List[Dict]", "Almacena temporalmente el registro de reportes generados.")
+}
+
+System_Ext(outputs, "Salidas (Email/Disco/Nube)")
+
+Rel(admin, pythonApp, "Ejecuta main()")
+Rel(pythonApp, inMemory, "Escribe/Lee historial", "self.reports_generated")
+Rel(pythonApp, outputs, "Ejecuta acción de envío")
+
+LAYOUT_WITH_LEGEND()
+@enduml

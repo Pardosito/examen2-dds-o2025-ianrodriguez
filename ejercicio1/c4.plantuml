@@ -1,0 +1,114 @@
+@startuml c4
+skinparam classAttributeIconSize 0
+
+' Clases de Dominio
+class Customer {
+  +nombre: str
+  +email: str
+  +telefono: str
+  +device_id: str
+}
+
+class Order {
+  +order_id: str
+  +total: float
+  +customer: Customer
+}
+
+enum TipoNotificacion {
+  EMAIL
+  SMS
+  PUSH
+}
+
+' Patrón Observer
+abstract class Subject {
+  -_observers: List[Observer]
+  +attach(observer: Observer)
+  +detach(observer: Observer)
+  +notify(notification: any)
+}
+
+interface Observer {
+  +update(notification: any)
+}
+
+class NotificationHistory {
+  +history: List
+  +update(notification)
+  +get_history()
+}
+
+Observer <|.. NotificationHistory
+Subject <|-- OrderNotificationFacade
+Subject o-- Observer
+
+' Patrón Factory Method & Product
+abstract class Notification {
+  {abstract} +send(message)
+}
+
+class EmailNotification {
+  +send(message)
+}
+class SMSNotification {
+  +send(message)
+}
+class PushNotification {
+  +send(message)
+}
+
+Notification <|-- EmailNotification
+Notification <|-- SMSNotification
+Notification <|-- PushNotification
+
+abstract class NotificationCreator {
+  {abstract} +create_notification() -> Notification
+  +send_notification(message)
+}
+
+class EmailNotificationCreator
+class SMSNoficationCreator
+class PushNotificationCreator
+
+NotificationCreator <|-- EmailNotificationCreator
+NotificationCreator <|-- SMSNoficationCreator
+NotificationCreator <|-- PushNotificationCreator
+
+EmailNotificationCreator ..> EmailNotification : Crea
+SMSNoficationCreator ..> SMSNotification : Crea
+PushNotificationCreator ..> PushNotification : Crea
+
+' Patrón Strategy
+abstract class NotificationStrategy {
+  {abstract} +get_details(order, customer)
+  {abstract} +get_creator() -> NotificationCreator
+}
+
+class EmailStrategy
+class SMSStrategy
+class PushStrategy
+
+NotificationStrategy <|-- EmailStrategy
+NotificationStrategy <|-- SMSStrategy
+NotificationStrategy <|-- PushStrategy
+
+' Relación entre Strategy y Factory
+EmailStrategy ..> EmailNotificationCreator : Usa
+SMSStrategy ..> SMSNoficationCreator : Usa
+PushStrategy ..> PushNotificationCreator : Usa
+
+' Facade Principal
+class OrderNotificationFacade {
+  +strategies: Dict
+  +history_observer: NotificationHistory
+  +process_order(order_data, notification_types)
+  +get_notification_history()
+}
+
+OrderNotificationFacade --> NotificationStrategy : Selecciona
+OrderNotificationFacade --> Order : Instancia
+OrderNotificationFacade --> Customer : Instancia
+OrderNotificationFacade ..> TipoNotificacion : Usa
+
+@enduml

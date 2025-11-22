@@ -1,0 +1,21 @@
+@startuml c2
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title C2: Diagrama de Contenedores
+
+Person(admin, "Sistema de Pedidos", "Inicia el script")
+
+System_Boundary(c1, "Entorno de Ejecución Python") {
+    Container(app, "Script Principal", "Python 3.x", "Contiene la lógica de negocio, patrones de diseño y ejecución del flujo.")
+    ContainerDb(memory, "Historial en Memoria", "List[Dict]", "Almacena temporalmente el registro de notificaciones enviadas (Observer).")
+}
+
+System_Ext(external, "Proveedores Externos", "Email/SMS/Push")
+
+Rel(admin, app, "Ejecuta main()")
+Rel(app, memory, "Escribe eventos (update)", "In-Memory")
+Rel(app, memory, "Lee historial", "In-Memory")
+Rel(app, external, "Dispara notificaciones")
+
+LAYOUT_WITH_LEGEND()
+@enduml

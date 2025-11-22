@@ -1,0 +1,26 @@
+@startuml c3
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title C3: Diagrama de Componentes
+
+Container_Boundary(app, "Aplicación de Notificaciones") {
+
+    Component(facade, "Facade Controller", "Class: OrderNotificationFacade", "Punto de entrada único. Simplifica la complejidad del subsistema.")
+
+    Component(strategies, "Strategies Component", "Classes: *Strategy", "Encapsula la lógica de negocio para cada tipo de notificación (formato de mensaje).")
+
+    Component(factories, "Factory Component", "Classes: *Creator", "Responsable de instanciar los objetos de notificación concretos (desacoplamiento).")
+
+    Component(products, "Notification Senders", "Classes: *Notification", "Objetos que ejecutan la acción final de envío (simulada).")
+
+    Component(observer, "History & Audit", "Classes: NotificationHistory", "Componente pasivo que registra todos los eventos del sistema.")
+}
+
+Rel(facade, strategies, "1. Selecciona estrategia")
+Rel(strategies, factories, "2. Solicita creador")
+Rel(factories, products, "3. Crea instancia")
+Rel(facade, products, "4. Ejecuta send()")
+Rel(facade, observer, "5. Notifica evento (Observer)")
+
+LAYOUT_WITH_LEGEND()
+@enduml

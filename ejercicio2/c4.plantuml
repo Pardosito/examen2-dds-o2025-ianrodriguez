@@ -1,0 +1,101 @@
+@startuml c4
+skinparam classAttributeIconSize 0
+
+' --- ENUMS ---
+enum FormatType {
+  PDF
+  EXCEL
+  HTML
+}
+enum ReportType {
+  SALES
+  INVENTORY
+  FINANCIAL
+}
+enum TipoEnvio {
+  EMAIL
+  DOWNLOAD
+  CLOUD
+}
+
+' --- PATRÓN FACTORY (Contenido) ---
+abstract class ReporteFactory {
+  {abstract} +create(data)
+}
+class SalesReportFactory {
+  +report_content: str
+  +create(data)
+}
+class InventoryReportFactory {
+  +report_content: str
+  +create(data)
+}
+class FinancialReportFactory {
+  +report_content: str
+  +create(data)
+}
+ReporteFactory <|-- SalesReportFactory
+ReporteFactory <|-- InventoryReportFactory
+ReporteFactory <|-- FinancialReportFactory
+
+' --- PATRÓN TEMPLATE / GENERATOR (Formato) ---
+abstract class ReportGenerator {
+  +generate_report(data)
+  {abstract} +create_header(data)
+  {abstract} +save_report()
+}
+class PDFReport
+class ExcelReport
+class HTMLReport
+ReportGenerator <|-- PDFReport
+ReportGenerator <|-- ExcelReport
+ReportGenerator <|-- HTMLReport
+
+' --- PATRÓN STRATEGY (Envío) ---
+abstract class IDeliveryStrategy {
+  {abstract} +send(report)
+}
+class EmailSendStrategy
+class DownloadSendStrategy
+class CloudSendStrategy
+IDeliveryStrategy <|-- EmailSendStrategy
+IDeliveryStrategy <|-- DownloadSendStrategy
+IDeliveryStrategy <|-- CloudSendStrategy
+
+' --- PATRÓN OBSERVER ---
+abstract class Subject {
+  +attach(observer)
+  +notify(notification)
+}
+interface Observer {
+  +update(notification)
+}
+class ReportsHistory {
+  +history: List
+  +update(report)
+}
+Subject <|-- ReportSystemFacade
+Observer <|.. ReportsHistory
+Subject o-- Observer
+
+' --- ENTIDAD ---
+class Report {
+  +output_format: str
+  +report_type: str
+  +content: str
+}
+
+' --- FACADE PRINCIPAL ---
+class ReportSystemFacade {
+  +strategies: Dict
+  +generate_report(type, data, format, delivery)
+  +get_report_history()
+}
+
+' Relaciones del Facade
+ReportSystemFacade ..> ReporteFactory : Usa
+ReportSystemFacade ..> ReportGenerator : Usa
+ReportSystemFacade --> IDeliveryStrategy : Usa
+ReportSystemFacade ..> Report : Crea
+
+@enduml

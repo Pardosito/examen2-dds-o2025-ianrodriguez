@@ -1,0 +1,22 @@
+@startuml c1
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title C1: Contexto - Gestor de Documentos y Reportes
+
+Person(admin, "Administrador", "Solicita la generación de reportes de ventas, inventario o financieros.")
+
+System_Boundary(c1, "Sistema de Gestión") {
+    System(docSystem, "Gestor de Documentos", "Procesa datos, genera formatos (PDF/Excel/HTML) y distribuye reportes.")
+}
+
+System_Ext(emailSys, "Sistema de Email", "Simulación de envío SMTP")
+System_Ext(fileSys, "Sistema de Archivos", "Simulación de descarga local")
+System_Ext(cloudSys, "Nube Corporativa", "Simulación de subida vía API")
+
+Rel(admin, docSystem, "Solicita reporte", "generate_report()")
+Rel(docSystem, emailSys, "Envía", "Email Strategy")
+Rel(docSystem, fileSys, "Guarda", "Download Strategy")
+Rel(docSystem, cloudSys, "Sube", "Cloud Strategy")
+
+LAYOUT_WITH_LEGEND()
+@enduml
